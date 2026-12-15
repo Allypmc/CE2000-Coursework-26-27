@@ -12,40 +12,51 @@
 
 <body>
 
-    <header id="WelcomePage">
+    <header class="bg-dark text-white text-center p-4">
         <img src="/images/logo.png" alt="Motorbikes R US Logo">
 
-        <h1 id="SiteTitle">
+        <h1 class="display-4 fw-bold">
             Motorbikes R US
         </h1>
     </header>
 
-    <nav id="NavigationBar">
+    <nav class="navbar navbar-expand-sm navbar-dark bg-secondary">
+
+        <div class="container-fluid">
+
         <ul>
-            <li>
+            <li class="nav-item">
                 <a href="/">Home</a>
             </li>
 
-            <li>
+            <li class="nav-item">
                 <a href="/about">About Us</a>
             </li>
 
-            <li>
+            <li class="nav-item">
                 <a href="/contact">Contact</a>
             </li>
         </ul>
+
+        </div>
     </nav>
 
-    <main>
-        <h2>Welcome to Motorbikes R US</h2>
+    <main class="container my-5">
 
-        <p>
+        <h2 class="display-5 fw-bold mb-3">
+            Welcome to Motorbikes R US
+        </h2>
+
+        <p class="lead text-muted">
             Welcome to Motorbikes R US. Explore our range of motorbikes
             and find out more about us.
         </p>
+
     </main>
 
-    <footer><%- include('../partials/footer') %></footer>
+    <footer class="bg-dark text-white text-center p-3 mt-5">
+        <%- include('../partials/footer') %>
+    </footer>
 
 </body>
 </html>
