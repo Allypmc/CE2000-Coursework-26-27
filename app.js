@@ -14,17 +14,17 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Home page
 app.get('/', (req, res) => {
-    res.render('pages/index');
+    res.render('index');
 });
 
 // About page
 app.get('/about', (req, res) => {
-    res.render('pages/about');
+    res.render('about');
 });
 
 // Contact page
 app.get('/contact', (req, res) => {
-    res.render('pages/contact');
+    res.render('contact');
 });
 
 module.exports = app;
