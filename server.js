@@ -15,6 +15,14 @@ app.get("/", (req, res) => {
   res.render("pages/index");
 });
 
+app.get("/", (req, res) => {
+  res.render("pages/about");
+});
+
+app.get("/", (req, res) => {
+  res.render("pages/contact");
+});
+
 // Start server
 const PORT = process.env.PORT || 8080;
 const HOST = '0.0.0.0';
