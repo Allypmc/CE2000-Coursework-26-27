@@ -15,11 +15,11 @@ app.get("/", (req, res) => {
   res.render("pages/index");
 });
 
-app.get("/", (req, res) => {
+app.get("/about", (req, res) => {
   res.render("pages/about");
 });
 
-app.get("/", (req, res) => {
+app.get("/contact", (req, res) => {
   res.render("pages/contact");
 });
 
