@@ -9,7 +9,7 @@ dns.setDefaultResultOrder("ipv4first");
 // Import packages
 const express = require("express");
 const path = require("path");
-const nodemailer = require("nodemailer");
+const { Resend } = require('resend');
 
 // Create Express application
 const app = express();
@@ -26,13 +26,7 @@ app.set("views", path.join(__dirname, "views"));
 app.use(express.static(path.join(__dirname, "public")));
 
 // Configure Nodemailer
-const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Test Gmail connection
 transporter.verify((error, success) => {
