@@ -30,6 +30,15 @@ const transporter = nodemailer.createTransport({
     }
 });
 
+// Test Gmail connection
+transporter.verify((error, success) => {
+    if (error) {
+        console.error("Gmail connection failed:", error);
+    } else {
+        console.log("Gmail connection successful!");
+    }
+});
+
 // HOME PAGE
 app.get("/", (req, res) => {
     res.render("pages/index");
@@ -143,7 +152,11 @@ ${inquiry}
     } catch (error) {
 
         // Display email error in Codio terminal
-        console.error("Email sending failed:", error);
+        console.error("Email sending failed!");
+        console.error("Error code:", error.code);
+        console.error("Error command:", error.command);
+        console.error("Error response:", error.response);
+        console.error("Full error:", error.message);
 
         // Display error message to customer
         res.status(500).send(`
