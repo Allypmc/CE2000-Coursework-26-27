@@ -2,6 +2,10 @@
 // Load environment variables
 require("dotenv").config();
 
+// Prefer IPv4 connections
+const dns = require("node:dns");
+dns.setDefaultResultOrder("ipv4first");
+
 // Import packages
 const express = require("express");
 const path = require("path");
