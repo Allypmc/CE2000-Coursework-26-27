@@ -48,6 +48,10 @@
                     <a class="nav-link" href="/contact">Contact</a>
                 </li>
 
+                <li class="nav-item">
+                    <a class="nav-link" href="/motorcycles">Motorcycles</a>
+                </li>
+
             </ul>
 
         </div>
@@ -66,50 +70,119 @@
             and find out more about us.
         </p>
 
-        
         <div class="container mt-4">
+
             <div class="row text-center">
 
                 <!-- Sport Bike -->
                 <div class="col-md-4 mb-4">
-                    <img src="images/sportbike.png"
-                        class="img-fluid"
-                        alt="Sport Bike">
+
+                    <img src="/images/sportbike.png"
+                         class="img-fluid"
+                         alt="Sport Bike">
 
                     <h4 class="mt-3">Sport Bike</h4>
+
                     <p>Explore our range of sport motorbikes.</p>
+
                 </div>
 
                 <!-- Cruiser Bike -->
                 <div class="col-md-4 mb-4">
-                    <img src="images/cruiserbike.png"
-                        class="img-fluid"
-                        alt="Cruiser Bike">
+
+                    <img src="/images/cruiserbike.png"
+                         class="img-fluid"
+                         alt="Cruiser Bike">
 
                     <h4 class="mt-3">Cruiser Bike</h4>
+
                     <p>Discover our selection of cruiser motorbikes.</p>
+
                 </div>
 
                 <!-- Adventure Bike -->
                 <div class="col-md-4 mb-4">
-                    <img src="images/adventurebike.png"
-                        class="img-fluid"
-                        alt="Adventure Bike">
+
+                    <img src="/images/adventurebike.png"
+                         class="img-fluid"
+                         alt="Adventure Bike">
 
                     <h4 class="mt-3">Adventure Bike</h4>
+
                     <p>Find your next adventure motorbike.</p>
+
                 </div>
 
             </div>
+
         </div>
 
+        <!-- Third Party Motorcycle API -->
+        <div class="container mt-5">
 
-        <div class="container mt-4">
+            <h2 class="text-center fw-bold mb-3">
+                Motorcycle Manufacturers
+            </h2>
+
+            <p class="text-center text-muted mb-4">
+                Explore motorcycle manufacturers using data
+                retrieved from an external motorcycle database.
+            </p>
+
             <div class="row text-center">
 
-                <!--ADD API HERE-->
+                <% if (manufacturers && manufacturers.length > 0) { %>
+
+                    <% manufacturers.forEach(function(manufacturer) { %>
+
+                        <div class="col-md-4 mb-4">
+
+                            <div class="card shadow-sm h-100">
+
+                                <div class="card-body">
+
+                                    <h5 class="card-title">
+                                        <%= manufacturer.MakeName %>
+                                    </h5>
+
+                                    <a href="/motorcycles/<%= encodeURIComponent(manufacturer.MakeName) %>"
+                                       class="btn btn-dark mt-2">
+
+                                        View Models
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    <% }); %>
+
+                <% } else { %>
+
+                    <div class="col-12">
+
+                        <div class="alert alert-warning text-center">
+                            Motorcycle manufacturer information
+                            is currently unavailable.
+                        </div>
+
+                    </div>
+
+                <% } %>
 
             </div>
+
+            <div class="text-center mt-3">
+
+                <a href="/motorcycles" class="btn btn-primary">
+                    View All Manufacturers
+                </a>
+
+            </div>
+
         </div>
 
     </main>
