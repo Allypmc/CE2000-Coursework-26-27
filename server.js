@@ -5,7 +5,7 @@ const app = express();
 
 // Set EJS as the view engine
 app.set("view engine", "ejs");
-app.set("views", __dirname);
+app.set("views", path.join(__dirname, "views"));
 
 // Static files (CSS/JS/images)
 app.use(express.static(path.join(__dirname, "public")));
