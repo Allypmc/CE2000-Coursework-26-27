@@ -48,7 +48,7 @@ app.get("/contact", (req, res) => {
 // CONTACT FORM SUBMISSION
 app.post("/contact", async (req, res) => {
 
-    // Get customer information
+    // Get customer information from the contact form
     const { name, dob, email, tel, inquiry } = req.body;
 
     // Check required fields
@@ -58,9 +58,16 @@ app.post("/contact", async (req, res) => {
         );
     }
 
+    // Basic email address validation
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).send(
+            "Please enter a valid email address."
+        );
+    }
+
     try {
 
-        // Send email
+        // Send customer enquiry using Nodemailer
         await transporter.sendMail({
 
             from: process.env.EMAIL_USER,
@@ -82,15 +89,16 @@ Phone Number: ${tel}
 Customer Inquiry:
 ${inquiry}
             `
-
         });
 
-        // Successful submission
+        // Successful submission confirmation page
         res.send(`
             <!DOCTYPE html>
             <html lang="en">
+
             <head>
                 <meta charset="UTF-8">
+
                 <meta name="viewport"
                       content="width=device-width, initial-scale=1.0">
 
@@ -134,17 +142,53 @@ ${inquiry}
 
     } catch (error) {
 
-        // Display email error in terminal
+        // Display email error in Codio terminal
         console.error("Email sending failed:", error);
 
+        // Display error message to customer
         res.status(500).send(`
-            <h1>Something went wrong</h1>
-            <p>Unfortunately, your enquiry could not be sent.</p>
-            <a href="/contact">Try Again</a>
+            <!DOCTYPE html>
+            <html lang="en">
+
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport"
+                      content="width=device-width, initial-scale=1.0">
+
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+                      rel="stylesheet">
+
+                <title>Email Error - Motorbikes R US</title>
+            </head>
+
+            <body class="bg-light">
+
+                <div class="container text-center mt-5">
+
+                    <div class="card shadow p-5">
+
+                        <h1 class="text-danger">
+                            Something Went Wrong
+                        </h1>
+
+                        <p>
+                            Unfortunately, your enquiry could not be sent.
+                            Please try again.
+                        </p>
+
+                        <a href="/contact"
+                           class="btn btn-dark mt-3">
+                            Return to Contact Page
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </body>
+            </html>
         `);
-
     }
-
 });
 
 // START SERVER
