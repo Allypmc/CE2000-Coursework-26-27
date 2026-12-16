@@ -1,59 +1,49 @@
+require('dotenv').config();
 
-// Load environment variables
-require("dotenv").config();
-
-// Prefer IPv4 connections
-const dns = require("node:dns");
-dns.setDefaultResultOrder("ipv4first");
-
-// Import packages
-const express = require("express");
-const path = require("path");
+const express = require('express');
+const path = require('path');
 const { Resend } = require('resend');
 
-// Create Express application
 const app = express();
+
+// Resend email service
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Set EJS as the view engine
-app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
+// EJS configuration
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 
-// Static files (CSS, JavaScript and images)
-app.use(express.static(path.join(__dirname, "public")));
+// Static files
+app.use(express.static(path.join(__dirname, 'public')));
 
-// Configure Nodemailer
-const resend = new Resend(process.env.RESEND_API_KEY);
+// ===============================
+// WEBSITE PAGE ROUTES
+// ===============================
 
-// Test Gmail connection
-transporter.verify((error, success) => {
-    if (error) {
-        console.error("Gmail connection failed:", error);
-    } else {
-        console.log("Gmail connection successful!");
-    }
+// Home page
+app.get('/', (req, res) => {
+    res.render('pages/index');
 });
 
-// HOME PAGE
-app.get("/", (req, res) => {
-    res.render("pages/index");
+// About page
+app.get('/about', (req, res) => {
+    res.render('pages/about');
 });
 
-// ABOUT PAGE
-app.get("/about", (req, res) => {
-    res.render("pages/about");
+// Contact page
+app.get('/contact', (req, res) => {
+    res.render('pages/contact');
 });
 
-// CONTACT PAGE
-app.get("/contact", (req, res) => {
-    res.render("pages/contact");
-});
-
+// ===============================
 // CONTACT FORM SUBMISSION
-app.post("/contact", async (req, res) => {
+// ===============================
+
+app.post('/contact', async (req, res) => {
 
     // Get customer information from the contact form
     const { name, dob, email, tel, inquiry } = req.body;
@@ -61,25 +51,25 @@ app.post("/contact", async (req, res) => {
     // Check required fields
     if (!name || !dob || !email || !tel || !inquiry) {
         return res.status(400).send(
-            "Please complete all fields."
+            'Please complete all fields.'
         );
     }
 
     // Basic email address validation
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return res.status(400).send(
-            "Please enter a valid email address."
+            'Please enter a valid email address.'
         );
     }
 
     try {
 
-        // Send customer enquiry using Nodemailer
-        await transporter.sendMail({
+        // Send customer enquiry using Resend
+        const { data, error } = await resend.emails.send({
 
-            from: process.env.EMAIL_USER,
+            from: 'Motorbikes R US <onboarding@resend.dev>',
 
-            to: process.env.RECEIVER_EMAIL,
+            to: [process.env.RECEIVER_EMAIL],
 
             replyTo: email,
 
@@ -97,6 +87,14 @@ Customer Inquiry:
 ${inquiry}
             `
         });
+
+        // Check whether Resend returned an error
+        if (error) {
+            console.error('Resend error:', error);
+            throw new Error(error.message);
+        }
+
+        console.log('Email sent successfully:', data.id);
 
         // Successful submission confirmation page
         res.send(`
@@ -149,65 +147,42 @@ ${inquiry}
 
     } catch (error) {
 
-        // Display email error in Codio terminal
-        console.error("Email sending failed!");
-        console.error("Error code:", error.code);
-        console.error("Error command:", error.command);
-        console.error("Error response:", error.response);
-        console.error("Full error:", error.message);
+        // Display email sending errors in the Codio terminal
+        console.error('Email sending failed:', error);
 
-        // Display error message to customer
         res.status(500).send(`
-            <!DOCTYPE html>
-            <html lang="en">
+            <div class="container text-center mt-5">
 
-            <head>
-                <meta charset="UTF-8">
-                <meta name="viewport"
-                      content="width=device-width, initial-scale=1.0">
+                <div class="card shadow p-5">
 
-                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-                      rel="stylesheet">
+                    <h1 class="text-danger">
+                        Something Went Wrong
+                    </h1>
 
-                <title>Email Error - Motorbikes R US</title>
-            </head>
+                    <p>
+                        Sorry, we could not send your enquiry.
+                        Please try again later.
+                    </p>
 
-            <body class="bg-light">
-
-                <div class="container text-center mt-5">
-
-                    <div class="card shadow p-5">
-
-                        <h1 class="text-danger">
-                            Something Went Wrong
-                        </h1>
-
-                        <p>
-                            Unfortunately, your enquiry could not be sent.
-                            Please try again.
-                        </p>
-
-                        <a href="/contact"
-                           class="btn btn-dark mt-3">
-                            Return to Contact Page
-                        </a>
-
-                    </div>
+                    <a href="/contact"
+                       class="btn btn-dark mt-3">
+                        Return to Contact Page
+                    </a>
 
                 </div>
 
-            </body>
-            </html>
+            </div>
         `);
     }
 });
 
+// ===============================
 // START SERVER
+// ===============================
+
 const PORT = process.env.PORT || 3000;
-const HOST = "0.0.0.0";
+const HOST = '0.0.0.0';
 
 app.listen(PORT, HOST, () => {
-    console.log(
-        `Server is running on http://${HOST}:${PORT}`
-    );
+    console.log(`Server is running on http://${HOST}:${PORT}`);
 });
