@@ -259,6 +259,12 @@ app.get('/motorcycles', async (req, res) => {
 
         const data = await response.json();
 
+        const data = await response.json();
+
+        console.log('Motorcycle manufacturers found:', data.Count);
+
+        const manufacturers = data.Results.slice(0, 6);
+
         // Display manufacturers page
         res.render('pages/motorcycles', {
             manufacturers: data.Results
