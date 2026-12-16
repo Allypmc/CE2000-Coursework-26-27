@@ -1,34 +1,158 @@
+
+// Load environment variables
+require("dotenv").config();
+
+// Import packages
 const express = require("express");
 const path = require("path");
+const nodemailer = require("nodemailer");
 
+// Create Express application
 const app = express();
+
+// Middleware
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
 // Set EJS as the view engine
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
-// Static files (CSS/JS/images)
+// Static files (CSS, JavaScript and images)
 app.use(express.static(path.join(__dirname, "public")));
 
-// Home page
+// Configure Nodemailer
+const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+    }
+});
+
+// HOME PAGE
 app.get("/", (req, res) => {
     res.render("pages/index");
 });
 
-// About page
+// ABOUT PAGE
 app.get("/about", (req, res) => {
     res.render("pages/about");
 });
 
-// Contact page
+// CONTACT PAGE
 app.get("/contact", (req, res) => {
     res.render("pages/contact");
 });
 
-// Start server
+// CONTACT FORM SUBMISSION
+app.post("/contact", async (req, res) => {
+
+    // Get customer information
+    const { name, dob, email, tel, inquiry } = req.body;
+
+    // Check required fields
+    if (!name || !dob || !email || !tel || !inquiry) {
+        return res.status(400).send(
+            "Please complete all fields."
+        );
+    }
+
+    try {
+
+        // Send email
+        await transporter.sendMail({
+
+            from: process.env.EMAIL_USER,
+
+            to: process.env.RECEIVER_EMAIL,
+
+            replyTo: email,
+
+            subject: `New Motorbikes R US Enquiry from ${name}`,
+
+            text: `
+New Contact Form Submission
+
+Name: ${name}
+Date of Birth: ${dob}
+Email: ${email}
+Phone Number: ${tel}
+
+Customer Inquiry:
+${inquiry}
+            `
+
+        });
+
+        // Successful submission
+        res.send(`
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport"
+                      content="width=device-width, initial-scale=1.0">
+
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+                      rel="stylesheet">
+
+                <title>Enquiry Sent - Motorbikes R US</title>
+            </head>
+
+            <body class="bg-light">
+
+                <div class="container text-center mt-5">
+
+                    <div class="card shadow p-5">
+
+                        <h1 class="text-success">
+                            Thank You!
+                        </h1>
+
+                        <p class="lead">
+                            Your enquiry has been sent successfully.
+                        </p>
+
+                        <p>
+                            Thank you for contacting Motorbikes R US.
+                            We will get back to you as soon as possible.
+                        </p>
+
+                        <a href="/"
+                           class="btn btn-dark mt-3">
+                            Return to Home Page
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </body>
+            </html>
+        `);
+
+    } catch (error) {
+
+        // Display email error in terminal
+        console.error("Email sending failed:", error);
+
+        res.status(500).send(`
+            <h1>Something went wrong</h1>
+            <p>Unfortunately, your enquiry could not be sent.</p>
+            <a href="/contact">Try Again</a>
+        `);
+
+    }
+
+});
+
+// START SERVER
 const PORT = process.env.PORT || 8080;
 const HOST = "0.0.0.0";
 
 app.listen(PORT, HOST, () => {
-    console.log(`Server is running on port ${PORT}`);
+    console.log(
+        `Server is running on http://${HOST}:${PORT}`
+    );
 });
